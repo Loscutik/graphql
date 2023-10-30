@@ -1,0 +1,97 @@
+:root {
+    --hover-blue: #0d6efd;
+    --hover-gray: #8c8c8c;
+    --text-dark: rgb(19, 19, 19);
+    --text-gray: rgb(115, 115, 115);
+    --paper-plane-blue: rgb(27, 114, 249);
+    --paper-plane-hover: rgb(20, 91, 199);
+}
+
+/* ------------------- LOGIN VIEW ---------------- */
+
+#loginContainer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 9999;
+    overflow-y: auto;
+    margin-top: 25vh;
+}
+
+#loginTitle {
+    color: rgb(25, 25, 25);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    margin-top: 7vh;
+    margin-bottom: 2vh;
+    transition: margin-top 0.5s ease;
+}
+
+#loginSpinner {
+    margin-top: -10px;
+}
+
+#message {
+    margin-top: -2vh;
+    margin-bottom: 2vh;
+}
+
+#loginForm {
+    width: 25%;
+    margin-bottom: 3vh;
+}
+
+#loginForm .form-group {
+    width: 100%;
+}
+
+#loginWelcomeToTxt,
+#loginForm,
+#goToRegisterButton {
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+/* ------------------------------- NAVBAR ------------------------------- */
+
+#navbar {
+    display: none;
+}
+
+.navbar-brand {
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    cursor: pointer;
+}
+
+.navbar-brand:hover {
+    color: var(--hover-gray);
+}
+
+.nav-link:hover {
+    color: var(--text-dark);
+    font-weight: 400;
+}
+
+/* --------------------------- MAIN CONTAINER -------------------------- */
+
+#mainContainer {
+    display: none;
+}
+
+/* ------------------------------ INFO SECTIONS --------------------------- */
+
+.title {
+    color: var(--text-dark);
+    cursor: pointer;
+}
+
+.infosection .title:hover {
+    color: var(--hover-blue);
+}
+
+.title.hovered {
+    color: var(--hover-blue);
+}
