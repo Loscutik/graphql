@@ -64,15 +64,15 @@ export default class {
 
     // ------------------------ FILL IN USER DATA ----------------------
 
-    showUsernameInNavbar(userRetrievedInfo) {
-        this.navbarUsername.textContent = "Welcome, " + userRetrievedInfo.userBaseInfo[0].data.user[0].firstName + "!";
+    showUsernameInNavbar() {
+        this.navbarUsername.textContent = "Welcome, " + this.userInfoTables.userBaseInfo[0].getUserFirstName() + "!";
     }
 
-    showUserInformation(userRetrievedInfo) {
+    showUserInformation() {
         for (let [tableID, infoTableBlocks] of Object.entries(this.userInfoTables)) {
             const tbody = document.querySelector(`#${tableID} tbody`);
             for (let i = 0; i < infoTableBlocks.length; i++) {
-                infoTableBlocks[i].showDataInTable(tbody, userRetrievedInfo[tableID][i].data);
+                infoTableBlocks[i].showDataInTable(tbody);
             }
         }
     }
@@ -81,7 +81,7 @@ export default class {
         let idx = 0;
         for (let infoTable of Object.values(this.userInfoTables)) {
             for (let queryBlock of infoTable) {
-                callback(queryBlock, idx, data);
+                callback(queryBlock, idx);
                 idx++;
             }
         }

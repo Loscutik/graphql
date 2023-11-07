@@ -48,64 +48,34 @@ export default class RootViewManager {
     this.authJWT = loginPayload.jwt;
     this.views.dashboard = new DashboardView(this, loginPayload.userID);
     this.getInfoForDashboard()
-    .then((queriesResults) => {
-    console.log("userRetrievedInfo", queriesResults)
-
-    let idx = 0;
-    for (let t = 0; t < tables.length; t++) {
-      userInformations[tables[t].tableID] = [];
-      for (let i = 0; i < tables[t].number; i++) {
-        userInformations[tables[t].tableID].push(graphQLAnswers[idx]);
-        idx++;
-      }
-    }
-    this.views.dashboard.showUsernameInNavbar(queriesResults);
-    this.views.dashboard.showUserInformation(queriesResults);
-    this.switchView(this.views.dashboard)
-  })
-  .catch((error) => document.getElementById("errMessage").textContent = error);
+      .then((queriesResults) => {
+        console.log("graphQLAnswers: ", queriesResults)
+        
+        this.views.dashboard.forEachUserInfoTables((queryBlock, idx) => {
+          queryBlock.setGraphQLResult(queriesResults[idx].data);
+        });
+        
+        this.switchView(this.views.dashboard);
+        this.views.dashboard.showUsernameInNavbar();
+        this.views.dashboard.showUserInformation();
+      })
+      .catch((error) => document.getElementById("errMessage").textContent = error);
   }
 
   async getInfoForDashboard() {
     const promisesOfFetchGraphQL = [];
-    const tables = [];
-    this.views.dashboard.forEachUserInfoTables((queryBlock)=>{
+    this.views.dashboard.forEachUserInfoTables((queryBlock) => {
       let query = queryBlock.getGraphQLQuery();
-        console.log(query)
-        promisesOfFetchGraphQL.push(this.fetchGraphQL(query));
+      console.log(query)
+      promisesOfFetchGraphQL.push(this.fetchGraphQL(query));
 
     });
-    // for (let [tableID, infoTable] of Object.entries(this.views.dashboard.userInfoTables)) {
-    //   for (let queryBlock of infoTable) {
-    //     let query = queryBlock.getGraphQLQuery();
-    //     console.log(query)
-    //     promisesOfFetchGraphQL.push(this.fetchGraphQL(query));
 
-    //   }
-    //   tables.push({ tableID, number: infoTable.length });
-    // }
     console.log("promises: ", promisesOfFetchGraphQL)
     return Promise.all(promisesOfFetchGraphQL)
-      // .then(graphQLAnswers => {
-      //   console.log("graphQLAnswers: ", graphQLAnswers)
-      //   const userInformations = {};
-      //   let idx = 0;
-      //   for (let t = 0; t < tables.length; t++) {
-      //     userInformations[tables[t].tableID] = [];
-      //     for (let i = 0; i < tables[t].number; i++) {
-      //       userInformations[tables[t].tableID].push(graphQLAnswers[idx]);
-      //       idx++;
-      //     }
-
-      //   }
-
-      //   return userInformations
-      // })
-      // .catch((error) => document.getElementById("errMessage").textContent = error);
-
   }
 
-  
+
 
   // ----------------------------- HANDLE LOGOUT ------------------------------
 

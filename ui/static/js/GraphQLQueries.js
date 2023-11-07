@@ -12,6 +12,10 @@ class GraphQLQueryCreator {
         query += '\n}';
         return query;
     }
+
+    setGraphQLResult(queryResult){
+        this.queryResult = queryResult;
+    }
 }
 
 // ---------------BASE USERS' IDENTIFICATION----------------
@@ -33,10 +37,10 @@ export class User extends GraphQLQueryCreator {
         Object.defineProperty(this.details.user, "parametrs", { enumerable: false });
     }
 
-    showDataInTable(tbodyElm, queryResult) {
-        console.log("data ", queryResult);
+    showDataInTable(tbodyElm) {
+        console.log("data ", this.queryResult);
         const userIdentificationFields = this.details.user;
-        const userIdentification = queryResult.user[0];
+        const userIdentification = this.queryResult.user[0];
 
         for (let key in userIdentificationFields) {
             if (typeof userIdentificationFields[key] === "object") {
@@ -47,6 +51,10 @@ export class User extends GraphQLQueryCreator {
                 createCellInRow(tr, userIdentification[key]);
             }
         }
+    }
+
+    getUserFirstName(){
+        return  this.queryResult.user[0].firstName
     }
 }
 
@@ -81,19 +89,28 @@ export class XP extends GraphQLQueryCreator {
         Object.defineProperty(this.details.event_user, "parametrs", { enumerable: false });
     }
 
-    showDataInTable(tbodyElm, queryResult) {
+    setGraphQLResult(queryResult){
         console.log("data transaction ", queryResult);
+        this.queryResult = queryResult;
 
-        let totalXP = 0;
+        this.totalXP = 0;
         for (let transaction of queryResult.transaction) {
-            totalXP += transaction.amount;
+            this.totalXP += transaction.amount;
         }
-        let tr = createRowInTable(tbodyElm);
-        createCellInRow(tr, queryResult.event_user[0].event.object.name);
-        createCellInRow(tr, totalXP);
 
-        createCellInRow(tr, queryResult.event_user[0].level);
-        createCellInRow(tr, queryResult.transaction.length);
+        this.eventFullName =queryResult.event_user[0].event.object.name;
+        this.userLevel = queryResult.event_user[0].level;
+        this.numberOfTransactions = queryResult.transaction.length;
+
+    }
+
+    showDataInTable(tbodyElm) {
+        let tr = createRowInTable(tbodyElm);
+        createCellInRow(tr, this.eventFullName);
+        
+        createCellInRow(tr, this.totalXP);
+        createCellInRow(tr, this.userLevel);
+        createCellInRow(tr, this.numberOfTransactions);
     }
 
     drawGraphPointsByProject(wrapperElm) {
@@ -151,27 +168,32 @@ export class Audit extends GraphQLQueryCreator {
         Object.defineProperty(this.details.done, "parametrs", { enumerable: false });
     }
 
-    showDataInTable(tbodyElm, queryResult) {
+    setGraphQLResult(queryResult){
         console.log("data transaction ", queryResult);
 
-        let totalRecieved = 0;
+        this.totalRecieved = 0;
         for (let recieved of queryResult.recieved) {
-            totalRecieved += recieved.amount;
+            this.totalRecieved += recieved.amount;
         }
-        let totalDone = 0;
+
+        this.totalDone = 0;
         for (let done of queryResult.done) {
-            totalDone += done.amount;
+            this.totalDone += done.amount;
         }
+    }
+
+    showDataInTable(tbodyElm) {
         let tr = createRowInTable(tbodyElm);
         createCellInRow(tr, this.details.recieved.amount);
-        createCellInRow(tr, totalRecieved);
+        createCellInRow(tr, this.totalRecieved);
+
         tr = createRowInTable(tbodyElm);
         createCellInRow(tr, this.details.done.amount);
-        createCellInRow(tr, totalDone);
+        createCellInRow(tr, this.totalDone);
 
         tr = createRowInTable(tbodyElm);
         createCellInRow(tr, "Audits ratio");
-        createCellInRow(tr, totalDone / totalRecieved);
+        createCellInRow(tr, this.totalDone / this.totalRecieved);
     }
 }
 
@@ -193,21 +215,21 @@ export class Skills extends GraphQLQueryCreator {
         Object.defineProperty(this.details.progress, "parametrs", { enumerable: false });
     }
 
-
-
-    showDataInTable(tbodyElm, queryResult) {
+    setGraphQLResult(queryResult){
         console.log("data ", queryResult);
-        const userSkills = new Map();
+        this.userSkills = new Map();
         for (let project of queryResult.progress) {
             const projectSkills = project.object.parents[0].attrs.baseSkills;
             for (let skill in projectSkills) {
-                if (!userSkills.has(skill) || projectSkills[skill] > userSkills.get(skill)) {
-                    userSkills.set(skill, projectSkills[skill]);
+                if (!this.userSkills.has(skill) || projectSkills[skill] > this.userSkills.get(skill)) {
+                    this.userSkills.set(skill, projectSkills[skill]);
                 }
             }
         }
+    }
 
-        for (let [skill, skillValue] of userSkills) {
+    showDataInTable(tbodyElm) {
+        for (let [skill, skillValue] of this.userSkills) {
             let tr = createRowInTable(tbodyElm);
             createCellInRow(tr, skill);
             createCellInRow(tr, skillValue);
