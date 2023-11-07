@@ -54,3 +54,18 @@ let port = 8080;
 server.listen(port);
 
 console.log(`Server listening on  http://localhost:${port}...`);
+
+class up {
+  f= "up"
+  get g() { return "getter" }
+}
+
+ const down ={
+  f2: "down",
+  get g2() { return "getter2" }
+}
+
+for(let key in down){
+  console.log(key);
+}
+console.log("end of loop");

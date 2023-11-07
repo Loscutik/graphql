@@ -1,20 +1,18 @@
-import { DOMElements } from "./DOMElements.js";
 import LoginView from "./LoginView.js";
-//import DashboardView from "./DashboardView.js";
+import DashboardView from "./DashboardView.js";
 
 const LOGIN = "login"
 const KoodGraphQLAPI = "https://01.kood.tech/api/graphql-engine/v1/graphql/"
 
 export default class RootViewManager {
-  constructor(loginSuccess) {
-    this.loginSuccess = loginSuccess;
-    //TODO after these classes are done properly
+  constructor() {
+
     this.views = {
-      login: new LoginView(loginSuccess),
-      //dashboard: new DashboardView(DOMElements, this.switchView, this.webSocketManager),
+      login: new LoginView(this),
+
     };
 
-    document.addEventListener(this.loginSuccess.eventName, handleSuccessfulLogin)
+    //TODO del : document.addEventListener(this.loginSuccess.eventName, this.handleSuccessfulLogin);
 
     this.currentView = this.views.login;
     this.currentView.show();
@@ -33,7 +31,7 @@ export default class RootViewManager {
     if (this.currentView) {
       this.currentView.hide();
     }
-    this.currentView = this.views[newView];
+    this.currentView = newView;
     this.currentView.show();
   }
 
@@ -44,18 +42,89 @@ export default class RootViewManager {
     this._authJWT = JWT;
   }
 
+  // ------------------------------ HANDLE LOGIN ------------------------------
+
+  async handleSuccessfulLogin(loginPayload) {
+    this.authJWT = loginPayload.jwt;
+    this.views.dashboard = new DashboardView(this, loginPayload.userID);
+    this.getInfoForDashboard()
+    .then((queriesResults) => {
+    console.log("userRetrievedInfo", queriesResults)
+
+    let idx = 0;
+    for (let t = 0; t < tables.length; t++) {
+      userInformations[tables[t].tableID] = [];
+      for (let i = 0; i < tables[t].number; i++) {
+        userInformations[tables[t].tableID].push(graphQLAnswers[idx]);
+        idx++;
+      }
+    }
+    this.views.dashboard.showUsernameInNavbar(queriesResults);
+    this.views.dashboard.showUserInformation(queriesResults);
+    this.switchView(this.views.dashboard)
+  })
+  .catch((error) => document.getElementById("errMessage").textContent = error);
+  }
+
+  async getInfoForDashboard() {
+    const promisesOfFetchGraphQL = [];
+    const tables = [];
+    this.views.dashboard.forEachUserInfoTables((queryBlock)=>{
+      let query = queryBlock.getGraphQLQuery();
+        console.log(query)
+        promisesOfFetchGraphQL.push(this.fetchGraphQL(query));
+
+    });
+    // for (let [tableID, infoTable] of Object.entries(this.views.dashboard.userInfoTables)) {
+    //   for (let queryBlock of infoTable) {
+    //     let query = queryBlock.getGraphQLQuery();
+    //     console.log(query)
+    //     promisesOfFetchGraphQL.push(this.fetchGraphQL(query));
+
+    //   }
+    //   tables.push({ tableID, number: infoTable.length });
+    // }
+    console.log("promises: ", promisesOfFetchGraphQL)
+    return Promise.all(promisesOfFetchGraphQL)
+      // .then(graphQLAnswers => {
+      //   console.log("graphQLAnswers: ", graphQLAnswers)
+      //   const userInformations = {};
+      //   let idx = 0;
+      //   for (let t = 0; t < tables.length; t++) {
+      //     userInformations[tables[t].tableID] = [];
+      //     for (let i = 0; i < tables[t].number; i++) {
+      //       userInformations[tables[t].tableID].push(graphQLAnswers[idx]);
+      //       idx++;
+      //     }
+
+      //   }
+
+      //   return userInformations
+      // })
+      // .catch((error) => document.getElementById("errMessage").textContent = error);
+
+  }
+
+  
+
+  // ----------------------------- HANDLE LOGOUT ------------------------------
+
+  //After successful logout reply, remove cookie, reset views and show login screen
+  handleLogOutClick = () => {
+    console.log('logouting...');
+    this.views.dashboard.cleanup();
+    this.views.login.showLoggedOutView();
+    this.switchView(this.views.login);
+  }
+
+
+  // ------------------------------ FETCH GRAPHQL DATA ------------------------
+
   async fetchGraphQL(query) {
     const headers = new Headers();
     headers.append('Content-Type', 'application/json');
-    headers.append('Authorization', `Bearer ${this.loginSuccess.JWT}`);
-    // let body = {
-    //   query:
-    //     `{
-    //       user {
-    //         id
-    //       }
-    //      }`
-    // }
+    headers.append('Authorization', `Bearer ${this.authJWT}`);
+
     const fetchInit = {
       method: "POST",
       headers,
@@ -66,61 +135,17 @@ export default class RootViewManager {
       .then(res => {
         if (res.ok) {
           return res.json()
-        }
-
-        if (res.status === 401) {
-          throw "Error: User does not exist or password incorrect"
         } else {
           console.error("status: " + res.status)
           throw `API error: ${res.status}. Please try again.`
         }
+      }).catch(err => {
+        console.error("fetch error: " + err.message)
+
       })
   }
 
-  sendAllQueries() {
-    let query = `{
-      user {
-        id
-        login
-        firstName
-        lastName
-        email
-        createdAt
-      }
-    }`
-    return this.fetchGraphQL(query)//.then(text=>console.log(text))
-  }
 
 
-  // TODO !!!! these
-
-  // ------------------------------ HANDLE LOGIN ------------------------------
-
-  handleSuccessfulLogin ()  {
-    getInfoForDashboard() 
-
-    this.views.dashboard.showUsernameInNavbar();
-    //this.switchView(this.views.dashboard) 
-  }
-
-  getInfoForDashboard() {
-    this.sendAllQueries()
-      .then((text => console.log(text)))
-      .catch((error) => document.getElementById("errMessage").textContent = error);
-    //this.switchView(this.views.dashboard)  
-
-  }
-
-  // ----------------------------- HANDLE LOGOUT ------------------------------
-
-  //After successful logout reply, remove cookie, reset views and show login screen
-  handleLogOut = (payload) => {
-    if (payload.result === STRINGS.SUCCESS) {
-      this.views.dashboard.removeChatRecipientData();
-      document.cookie = "forum_session_id=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-      this.views.login.showLoggedOutView();
-      this.switchView(STRINGS.LOGIN);
-    }
-  }
 
 }

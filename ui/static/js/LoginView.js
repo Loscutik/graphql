@@ -1,17 +1,17 @@
-import { DOMElements } from "./DOMElements.js";
 import { atobURL } from "./helpers.js";
 
 export default class LoginView {
-  constructor(loginSuccess) {
-    this.loginSuccess = loginSuccess;
-    this.container = DOMElements.loginContainer
-    this.welcomeText = DOMElements.loginWelcomeToText
-    this.titleText = DOMElements.loginTitle
-    this.spinner = DOMElements.loginSpinner
-    this.loginMessage = DOMElements.loginMessage
-    this.form = DOMElements.loginForm
-    this.loginUsernameInput = DOMElements.loginUsernameInput
-    this.loginPasswordInput = DOMElements.loginPasswordInput
+  constructor(RootManager) {
+    this.RootManager = RootManager;
+
+    this.container = document.getElementById("loginContainer")
+    this.welcomeText = document.getElementById("loginWelcomeToTxt")
+    this.titleText = document.getElementById("loginTitle")
+    this.spinner = document.getElementById("loginSpinner")
+    this.loginMessage = document.getElementById("message")
+    this.form = document.getElementById("loginForm")
+    this.loginUsernameInput = document.getElementById("loginUsername")
+    this.loginPasswordInput = document.getElementById("loginPassword")
   }
 
   show() {
@@ -32,11 +32,11 @@ export default class LoginView {
   // ----------------------------- EVENT LISTENERS ----------------------------
 
   bindEventListeners() {
-    this.form.addEventListener("submit", this.handleLoginFormSubmit.bind(this));
+    this.form.addEventListener("submit", this.handleLoginFormSubmit);
   }
 
   unbindEventListeners() {
-    this.form.removeEventListener("submit", this.handleLoginFormSubmit);//TODO check if it really works
+    this.form.removeEventListener("submit", this.handleLoginFormSubmit);
   }
 
   // -------------------------------SHOW LOGIN FORM -------------------------------
@@ -85,7 +85,7 @@ export default class LoginView {
 
   // -------------------------------SUBMIT LOGIN FORM -----------------------------
 
-  handleLoginFormSubmit(event) {
+  handleLoginFormSubmit =(event)=> {
     event.preventDefault();
     this.clearErrorMarks();
 
@@ -104,22 +104,12 @@ export default class LoginView {
     this.sendLoginRequest(username, password)
       .then(result => {
         if (result.result === "success") {
-          this.loginSuccess.JWT = result.payload;
-          document.dispatchEvent(this.loginSuccess.event)
+          this.RootManager.handleSuccessfulLogin(result.payload)
         } else {
           this.showLoginFormError(undefined, result.payload)
         }
       });
   }
-
-  //To handle server's error message after login attempt
-  //TODO handleLoginError = (payload) => {
-  //   if (payload.data.startsWith("user")) {
-  //     this.showLoginFormError("loginUsername", payload.data);
-  //   } else {
-  //     this.showLoginFormError("loginPassword", payload.data);
-  //   }
-  // }
 
   //Show login error message on according field
   showLoginFormError(field, message) {
@@ -160,8 +150,10 @@ export default class LoginView {
       })
       .then(jwt => {
         let [header, payload, signature] = jwt.split('.');
+        let userID;
         try {
           [header, payload] = [atob(header), atob(payload)];
+          userID = JSON.parse(payload).sub;
         } catch (err) {
           console.error(err);
           throw err;
@@ -169,7 +161,7 @@ export default class LoginView {
         console.log("decode\nheader: ", header, "\npayload: ", payload);
         return {
           result: "success",
-          payload: jwt
+          payload: {jwt, userID}
         }
 
       })

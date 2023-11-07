@@ -1,13 +1,8 @@
 import RootViewManager from "./RootViewManager.js"
 
 document.addEventListener('DOMContentLoaded', function () {
-  const LoginSuccess = {
-    eventName: "loginSuccess",
-    JWT: '',
-  }
-  LoginSuccess.event = new Event(LoginSuccess.eventName);
 
-  new RootViewManager(LoginSuccess);
+  new RootViewManager();
 });
 
 // const SVG_NS = "http://www.w3.org/2000/svg";
