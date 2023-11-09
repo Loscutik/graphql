@@ -1,6 +1,9 @@
 //TODO use graphQL variable instead of using `${...}` in parametrs
+
+import { SVGElement, Colors, Rect, Sector } from "./svg";
+
 //TODO change to use text of query instead of creating it in the function - func getGraphQLQuery will return query and vars
-class GraphQLQueryCreator {
+export class GraphQLQueryCreator {
     getGraphQLQuery() {
         let query = ' { \n';
         for (let key in this.details) {
@@ -13,7 +16,7 @@ class GraphQLQueryCreator {
         return query;
     }
 
-    setGraphQLResult(queryResult){
+    setGraphQLResult(queryResult) {
         this.queryResult = queryResult;
     }
 }
@@ -53,12 +56,13 @@ export class User extends GraphQLQueryCreator {
         }
     }
 
-    getUserFirstName(){
-        return  this.queryResult.user[0].firstName
+    getUserFirstName() {
+        return this.queryResult.user[0].firstName
     }
 }
 
 // ----------------------XP BOARD----------------------------
+
 export class XP extends GraphQLQueryCreator {
     constructor(userID, event) {
         super();
@@ -89,56 +93,71 @@ export class XP extends GraphQLQueryCreator {
         Object.defineProperty(this.details.event_user, "parametrs", { enumerable: false });
     }
 
-    setGraphQLResult(queryResult){
+    setGraphQLResult(queryResult) {
         console.log("data transaction ", queryResult);
         this.queryResult = queryResult;
 
         this.totalXP = 0;
+        this.minAmount = this.maxAmount = queryResult.transaction[0].amount;
         for (let transaction of queryResult.transaction) {
             this.totalXP += transaction.amount;
+
+            if (transaction.amount < this.minAmount) {
+                this.minAmount = transaction.amount;
+            } else if (transaction.amount > this.minAmount) {
+                this.maxAmount = transaction.amount;
+            }
         }
 
-        this.eventFullName =queryResult.event_user[0].event.object.name;
+        this.eventFullName = queryResult.event_user[0].event.object.name;
         this.userLevel = queryResult.event_user[0].level;
         this.numberOfTransactions = queryResult.transaction.length;
 
+        this.transactionsByCreatedData = queryResult.transaction.sort(function (a, b) {
+            if (a.createdAt < b.createdAt) return -1;
+            if (a.createdAt > b.createdAt) return 1;
+            return 0;
+        });
     }
 
     showDataInTable(tbodyElm) {
         let tr = createRowInTable(tbodyElm);
         createCellInRow(tr, this.eventFullName);
-        
+
         createCellInRow(tr, this.totalXP);
         createCellInRow(tr, this.userLevel);
         createCellInRow(tr, this.numberOfTransactions);
     }
 
-    drawGraphPointsByProject(wrapperElm) {
+    drawGraph(wrapperElm) {
+        this.graph = {
+            viewBox: {
+                height: this.maxAmount,
+                width: this.numberOfTransactions,
+            }
+        };
+        const svg = new SVGElement(wrapperElm, this.graph.viewBox);
+        const xStart = 20;
+        this.yAxis = 20;
+        const gistWidth = 300 / this.numberOfTransactions;
 
-        const svg = new SVGAElement("150", "150", "0 0 100 100")
-        svg.addToElm(wrapperElm);
-        this.drawGistOf(queryResult)
+        let x = xStart;
+        for (let i = 0; i < this.queryResult.transaction.length; i++) {    
+            x = this.drawGistOf(this.queryResult.transaction[i], x, gistWidth,svg);
+        }
 
+    }
+
+    drawGistOf(transactionsResult, xS, width, svg) {
+        const gist = new Rect(xS,this.yAxis, width, transactionsResult, svg );
+        gist.color(Colors.green).mouseOn({
+            Project: transactionsResult.object.name,
+            Created: transactionsResult.createdAt,
+            XPoints: transactionsResult.amount,
+        });
+        return xS + gistWidth;
     }
 }
-
-class GraphSVG {
-    constructor(width, height, viewBox) {
-        this.svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        this.svg.setAttribute("width", width);
-        this.svg.setAttribute("height", height);
-        this.svg.setAttribute("viewBox", viewBox);
-    }
-
-    addToElm(elm) {
-            elm.appendChild(this);
-    }
-
-
-}
-
-
-
 
 // ----------------------AUDIT BOARD----------------------------
 export class Audit extends GraphQLQueryCreator {
@@ -168,7 +187,7 @@ export class Audit extends GraphQLQueryCreator {
         Object.defineProperty(this.details.done, "parametrs", { enumerable: false });
     }
 
-    setGraphQLResult(queryResult){
+    setGraphQLResult(queryResult) {
         console.log("data transaction ", queryResult);
 
         this.totalRecieved = 0;
@@ -215,7 +234,7 @@ export class Skills extends GraphQLQueryCreator {
         Object.defineProperty(this.details.progress, "parametrs", { enumerable: false });
     }
 
-    setGraphQLResult(queryResult){
+    setGraphQLResult(queryResult) {
         console.log("data ", queryResult);
         this.userSkills = new Map();
         for (let project of queryResult.progress) {
@@ -252,12 +271,12 @@ function addToGraphQLQuery(obj) {
 
 // ------------------------ CREATE TABLE CELLS----------------------
 
-function createRowInTable(tbodyElm) {
+export function createRowInTable(tbodyElm) {
     const tr = document.createElement('tr');
     tbodyElm.appendChild(tr);
     return tr;
 }
-function createCellInRow(trElm, valueInCell) {
+export function createCellInRow(trElm, valueInCell) {
     const td = document.createElement('td');
     td.classList = "text-decoration-none ps-0 pt-1";
     td.textContent = valueInCell;

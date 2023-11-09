@@ -3,6 +3,7 @@
 // import { STRINGS } from "./ConstantStrings.js";
 
 import * as graphQL from "./GraphQLQueries.js";
+import * as XPJs from "./svg.js";
 
 export default class {
     constructor(rootManager, userID) {
@@ -25,7 +26,7 @@ export default class {
 
         this.userInfoTables = {
             userBaseInfo: [new graphQL.User()],
-            XPamount: [new graphQL.XP(this.userID, "Piscine Go"), new graphQL.XP(this.userID, "Piscine JS"), new graphQL.XP(this.userID, "Div")],
+            XPamount: [new XPJs.XP(this.userID, "Div"), new XPJs.XP(this.userID, "Piscine Go"), new XPJs.XP(this.userID, "Piscine JS")],
             audit: [new graphQL.Audit()],
             skills: [new graphQL.Skills()],
         }
@@ -71,10 +72,12 @@ export default class {
     showUserInformation() {
         for (let [tableID, infoTableBlocks] of Object.entries(this.userInfoTables)) {
             const tbody = document.querySelector(`#${tableID} tbody`);
-            for (let i = 0; i < infoTableBlocks.length; i++) {
-                infoTableBlocks[i].showDataInTable(tbody);
+            for (let infoTableBlock of infoTableBlocks) {
+                infoTableBlock.showDataInTable(tbody);
             }
         }
+
+        this.userInfoTables.XPamount[0].drawGraph(document.getElementById("XPGraph"));
     }
 
     forEachUserInfoTables(callback) {
