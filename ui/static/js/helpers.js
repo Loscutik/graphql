@@ -16,3 +16,27 @@ export function atobURL(input) {
 
     return atob(input);
 }
+
+export function debounce(fn, wait, leading) {
+    // let invoked = true;
+    let args;
+    let result;
+    let intervalID;
+    leading = leading || false;
+    function invoke() {
+        result = fn.apply(null, args);
+        return result;
+    }
+    function debounced() {
+        args = arguments;
+        if (intervalID === undefined && leading) {
+            invoke();
+        }
+        clearInterval(intervalID);
+        intervalID = setTimeout(invoke, wait);
+
+        return result;
+    }
+    return debounced;
+}
+

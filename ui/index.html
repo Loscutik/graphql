@@ -14,11 +14,16 @@
 <body>
     <!--input type="hidden" id="loginStatus" value="false"-->
 
+    <span id="errMessage" class="text-center text-danger"></span>
+
     <div id="loginContainer" class="bg-white d-flex flex-column align-items-center">
-        <div id="loginWelcomeToTxt" class="fs-4 mb-0 pb-0">Welcome</div>
-        <div id="loginTitle" class="fs-1 pt-0">use your kood credentials to login</div>
+        <div id="loginWelcomeToTxt" class="fs-1 mb-0 pb-0">Welcome</div>
+        <div id="loginHint" class="fs-4 pt-0">use your kood credentials to login</div>
         <div id="loginSpinner" class="spinner-border text-dark" role="status"></div>
-        <div id="message" class="text-center text-danger"></div>
+        <div id="message" class="text-center text-danger"> 
+           
+            
+        </div>
         <form id="loginForm" class="d-flex flex-column align-items-center justify-content-center">
             <div class="form-group mb-2">
                 <label for="username" class="fs-6">Username / E-mail</label>
@@ -39,13 +44,13 @@
 
         <nav id="navbar" class="navbar navbar-expand py-0 navbar-light bg-white border-bottom">
             <div class="container-fluid">
-                <div id="title" class="navbar-brand ms-2 py-0 fs-1">YOUR SUCCESSES</div>
-                <div>
+                <div id="navbarUsername" class="navbar-brand ms-2 py-0 fs-1"></div>
+                
                     <div class="navbar-nav">
-                        <span id="navbarUsername" class="navbar-text me-3 text-body"></span>
+                        <span id="leftCorner" class="navbar-text me-3 text-body"></span>
                         <!-- for Welcome, test1! -->
-                        <button id="logout" class="nav-link me-2 bg-transparent border-0">Log out</button>
-                    </div>
+                        <button id="logout" class="nav-link me-2 bg-transparent border-0 fs-3">Log out</button>
+                    
                 </div>
             </div>
         </nav>
@@ -54,55 +59,46 @@
 
     <main>
         <div id="mainContainer" class="container ps-2 ms-6 pe-0">
-            <span id="errMessage" class="text-center text-danger"></span>
+            
             <!--after log in:  style="display: block;"-->
-            <div id="userIdent" class="infosection card border-0  mb-3 pt-4 ps-0">
+            <div id="userIdent" class="card border-0  mb-3 pt-4 ps-0">
                 <div class="row g-0">
 
                     <div id="userBaseInfo" class="col-lg-5 border-0 mb-3 pb-3">
-                        <div class="card-header bg-transparent text-decoration-none fw-bolder fs-4 border-0 ps-0 pb-0"
+                        <div class="card-header fs-2 border-0 ps-0 pb-0"
                             data-id="${ID}">
-                            <p class="title card-title me-2">user identification</p>
+                            <p class="card-title me-2">General informations</p>
                         </div>
-
+                        
                         <div class="card-body mb-3 border-0 pb-3">
-                            <table class="table">
-                                <tbody>
+                            <table class="table fs-5">
+                                <tbody >
                                 </tbody>
                             </table>
                         </div>
                     </div>
 
-                    <div id="onlineUsersWrapper" class="col-lg-7 border-0 mb-3 pb-3 ps-4 pe-0">
-                        <div class="card-header bg-transparent text-decoration-none fw-bolder fs-4 border-0 ps-0 pb-0"
-                            data-id="${ID}">
-                            <h5>Chat with online users</h5>
-                        </div>
-                        <div class="card-body mb-3 border-0 pb-3">
-                            <div class="graph">GRAPH</div>
-                        </div>
-                    </div>
                 </div>
             </div>
             <hr>
 
-            <div id="XP" class="infosection card border-0  mb-3 pt-4 ps-0">
+            <div id="XP" class="card border-0  mb-3 pt-4 ps-0">
                 <div class="row g-0">
 
                     <div id="XPamount" class="col-lg-5 border-0 mb-3 pb-3">
-                        <div class="card-header bg-transparent text-decoration-none fw-bolder fs-4 border-0 ps-0 pb-0"
+                        <div class="card-header fs-2 border-0 ps-0 pb-0"
                             data-id="${ID}">
-                            <p class="title card-title me-2">XP amount</p>
+                            <p class="card-title me-2">XP Board</p>
                         </div>
-
+                        
                         <div class="card-body mb-3 border-0 pb-3">
-                            <table class="table">
+                            <table class="table fs-5">
                                 <thead>
                                     <tr>
-                                        <th></th>
-                                        <th>XP</th>
-                                        <th>Level</th>
-                                        <th>Transactions</th>
+                                        <th scope="col"></th>
+                                        <th class="text-center" scope="col">XP</th>
+                                        <th class="text-center" scope="col">Level</th>
+                                        <th class="text-center" scope="col">Transactions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -113,29 +109,26 @@
                     </div>
 
                     <div id="XPInTimePeriod" class="col-lg-7 border-0 mb-3 pb-3 ps-4 pe-0">
-                        <div class="card-header bg-transparent text-decoration-none fw-bolder fs-4 border-0 ps-0 pb-0"
-                            data-id="${ID}">
-                            <h5>XPInTimePeriod</h5>
-                        </div>
+                        
                         <div class="card-body mb-3 border-0 pb-3">
-                            <div class="graph">GRAPH</div>
+                            <div id="XPGraph" class="graph"></div>
                         </div>
                     </div>
                 </div>
             </div>
             <hr>
 
-            <div id="audit" class="infosection card border-0  mb-3 pt-4 ps-0">
+            <div id="audit" class="card border-0  mb-3 pt-4 ps-0">
                 <div class="row g-0">
 
                     <div id="auditMarks" class="col-lg-5 border-0 mb-3 pb-3">
-                        <div class="card-header bg-transparent text-decoration-none fw-bolder fs-4 border-0 ps-0 pb-0"
+                        <div class="card-header fs-2 border-0 ps-0 pb-0"
                             data-id="${ID}">
-                            <p class="title card-title me-2">audit</p>
+                            <p class="card-title me-2">Audits ratio</p>
                         </div>
 
                         <div class="card-body mb-3 border-0 pb-3">
-                            <table class="table">
+                            <table class="table fs-5">
                                 <tbody>
                                 </tbody>
                             </table>
@@ -144,29 +137,26 @@
                     </div>
 
                     <div id="auditGraph" class="col-lg-7 border-0 mb-3 pb-3 ps-4 pe-0">
-                        <div class="card-header bg-transparent text-decoration-none fw-bolder fs-4 border-0 ps-0 pb-0"
-                            data-id="${ID}">
-                            <h5>audit Graph</h5>
-                        </div>
+                        
                         <div class="card-body mb-3 border-0 pb-3">
-                            <div id="XPGraph" class="graph">GRAPH</div>
+                            <div id="AuditGraph" class="graph"></div>
                         </div>
                     </div>
                 </div>
             </div>
             <hr>
 
-            <div id="skills" class="infosection card border-0  mb-3 pt-4 ps-0">
+            <div id="skills" class="card border-0  mb-3 pt-4 ps-0">
                 <div class="row g-0">
 
                     <div id="skillsMarks" class="col-lg-5 border-0 mb-3 pb-3">
-                        <div class="card-header bg-transparent text-decoration-none fw-bolder fs-4 border-0 ps-0 pb-0"
+                        <div class="card-header fs-2 border-0 ps-0 pb-0"
                             data-id="${ID}">
-                            <p class="title card-title me-2">skills</p>
+                            <p class="card-title me-2">Best skills</p>
                         </div>
 
                         <div class="card-body mb-3 border-0 pb-3">
-                            <table class="table">
+                            <table class="table fs-5">
                                 <tbody>
                                 </tbody>
                             </table>
@@ -175,10 +165,7 @@
                     </div>
 
                     <div id="skillsGraph" class="col-lg-7 border-0 mb-3 pb-3 ps-4 pe-0">
-                        <div class="card-header bg-transparent text-decoration-none fw-bolder fs-4 border-0 ps-0 pb-0"
-                            data-id="${ID}">
-                            <h5>Chat with online users</h5>
-                        </div>
+                        
                         <div class="card-body mb-3 border-0 pb-3">
                             <div class="graph">GRAPH</div>
                         </div>

@@ -6,7 +6,7 @@ export default class LoginView {
 
     this.container = document.getElementById("loginContainer")
     this.welcomeText = document.getElementById("loginWelcomeToTxt")
-    this.titleText = document.getElementById("loginTitle")
+    this.hintText = document.getElementById("loginHint")
     this.spinner = document.getElementById("loginSpinner")
     this.loginMessage = document.getElementById("message")
     this.form = document.getElementById("loginForm")
@@ -46,48 +46,50 @@ export default class LoginView {
     //Timeouts for hideLoadingScreen animation
     setTimeout(() => {
       this.appearLoginForm();
-      this.removeLoadingScreenAnimation()
 
       //For delaying browser autologin pop-up showing before animation is done
       setTimeout(() => {
         this.loginUsernameInput.focus();
+        this.removeLoadingScreenAnimation()
       }, 200);
 
-    }, 400)
+    }, 450);
   }
 
-  setLoginFormShown() {
-    this.hideLoadingScreen();
-    this.removeLoadingScreenAnimation()
-    this.appearLoginForm();
-  }
+  // setLoginFormShown() {
+  //   this.hideLoadingScreen();
+  //   this.removeLoadingScreenAnimation()
+  //   this.appearLoginForm();
+  // }
 
   hideLoadingScreen() {
     this.spinner.style.display = "none";
-    this.titleText.style.marginTop = "-12px";
+    this.welcomeText.style.top = "0";
   }
 
   removeLoadingScreenAnimation() {
-    this.titleText.style.transition = "none";
+    this.hintText.style.transition = "none";
     this.welcomeText.style.transition = "none";
     this.form.style.transition = "none";
   }
 
   appearLoginForm() {
-    this.welcomeText.style.opacity = "1";
-    this.form.style.opacity = "1";
+    this.hintText.style.opacity = 1;
+    this.form.style.opacity = 1;
   }
 
   //If user logs out, different message than on first visit is shown
   showLoggedOutView() {
     this.loginMessage.textContent = "Succesfully logged out";
+    this.loginMessage.style.opacity = 1;
   }
 
   // -------------------------------SUBMIT LOGIN FORM -----------------------------
 
-  handleLoginFormSubmit =(event)=> {
+  handleLoginFormSubmit = (event) => {
     event.preventDefault();
     this.clearErrorMarks();
+    this.showLoading();
 
     const username = this.loginUsernameInput.value;
     const password = this.loginPasswordInput.value;
@@ -111,10 +113,17 @@ export default class LoginView {
       });
   }
 
+  showLoading() {
+    this.loginMessage.innerHTML = `
+      <span class="dot dot-animation0 text-secondary" role="status"></span>
+      <span class="dot dot-animation1 text-secondary" role="status"></span>
+      `
+
+  }
   //Show login error message on according field
   showLoginFormError(field, message) {
-    console.log("ahowErr: ", message);
     this.loginMessage.textContent = message;
+    this.loginMessage.style.opacity = 1;
     if (field) {
       this[field].classList.add("is-invalid");
       this[field].focus();
@@ -161,7 +170,7 @@ export default class LoginView {
         console.log("decode\nheader: ", header, "\npayload: ", payload);
         return {
           result: "success",
-          payload: {jwt, userID}
+          payload: { jwt, userID }
         }
 
       })
@@ -191,7 +200,7 @@ export default class LoginView {
 
   //If navigating away, remove empty login form and remove error messages
   clearErrorMarks() {
-    this.loginMessage.textContent = '';
+    this.loginMessage.style.opacity = 0;
     this.loginUsernameInput.classList.remove("is-invalid");
     this.loginPasswordInput.classList.remove("is-invalid");
   }

@@ -29,13 +29,15 @@
     margin-top: 25vh;
 }
 
-#loginTitle {
-    color: rgb(25, 25, 25);
-    font-weight: 800;
+#loginWelcomeToTxt {
+    position: relative;
+    top: 5vh;
+    transition: top 0.9s ease;
+}
+
+#loginHint {
     letter-spacing: -0.04em;
-    margin-top: 7vh;
     margin-bottom: 2vh;
-    transition: margin-top 0.5s ease;
 }
 
 #loginSpinner {
@@ -45,6 +47,7 @@
 #message {
     margin-top: -2vh;
     margin-bottom: 2vh;
+    -opacity: 0;
 }
 
 #loginForm {
@@ -56,11 +59,52 @@
     width: 100%;
 }
 
-#loginWelcomeToTxt,
+#loginHint,
 #loginForm {
     opacity: 0;
-    transition: opacity 0.5s ease;
+    transition: opacity 0.7s ease;
 }
+
+.dot {
+   
+    background-color: currentcolor;
+    opacity: 0;
+
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    vertical-align: -0.125em;
+    border-radius: 50%;
+}
+.dot-animation0{
+    animation: 1.5s linear infinite dot-grow0;
+
+}
+.dot-animation1{
+    animation: 1.5s linear infinite dot-grow1;
+
+}
+
+
+@keyframes dot-grow0 {
+    0% {
+      transform: scale(0);
+    }
+    50% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+@keyframes dot-grow1 {
+    50% {
+      transform: scale(0);
+    }
+    75% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
 
 /* ------------------------------- NAVBAR ------------------------------- */
 
@@ -69,7 +113,6 @@
 }
 
 .navbar-brand {
-    font-weight: 800;
     letter-spacing: -0.04em;
     cursor: pointer;
 }
@@ -89,27 +132,32 @@
     display: none;
 }
 
-/* ------------------------------ INFO SECTIONS --------------------------- */
-
-.title {
-    color: var(--text-dark);
-    cursor: pointer;
+/* ------------------------------- TABLES ----------------------------- */
+th {
+    font-weight: normal;
+    font-variant-caps: all-petite-caps;
 }
 
-.infosection .title:hover {
-    color: var(--hover-blue);
+td {
+    font-style: italic;
 }
 
-.title.hovered {
-    color: var(--hover-blue);
-}
 
 /* ------------------------------ TOOLTIP --------------------------- */
 .tooltip {
-    width: 150px;
-    /*height: 150px;*/
+    width: auto;
+    ;
     position: absolute;
-    opacity: 0.75;
+    opacity: 0.85;
     background: var(--paper);
-    padding: 5%;
-  }
+}
+
+.tooltip p {
+    margin-bottom: 5px;
+}
+
+/* ------------------------------ SVG GRAPH --------------------------- */
+
+svg {
+    font-size: 10;
+}

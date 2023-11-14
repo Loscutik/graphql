@@ -26,13 +26,11 @@ export default class {
 
         this.userInfoTables = {
             userBaseInfo: [new graphQL.User()],
-            XPamount: [new XPJs.XP(this.userID, "Div"), new XPJs.XP(this.userID, "Piscine Go"), new XPJs.XP(this.userID, "Piscine JS")],
+            XPamount: [new graphQL.XP(this.userID, "Div"), new graphQL.XP(this.userID, "Piscine Go"), new graphQL.XP(this.userID, "Piscine JS")],
             audit: [new graphQL.Audit()],
             skills: [new graphQL.Skills()],
         }
     }
-
-
 
     show() {
         this.navBar.style.display = "block";
@@ -50,6 +48,9 @@ export default class {
         for (let tableID in this.userInfoTables) {
             document.querySelector(`#${tableID} tbody`).innerHTML = '';
         }
+        for(let graph of document.querySelectorAll('.graph')){
+            graph.innerHTML ='';
+        }
         this.navbarUsername.textContent = "";
 
     }
@@ -66,7 +67,7 @@ export default class {
     // ------------------------ FILL IN USER DATA ----------------------
 
     showUsernameInNavbar() {
-        this.navbarUsername.textContent = "Welcome, " + this.userInfoTables.userBaseInfo[0].getUserFirstName() + "!";
+        this.navbarUsername.textContent = "Welcome, " + this.userInfoTables.userBaseInfo[0].getUserFirstName() + "! Have a look at your progress!";
     }
 
     showUserInformation() {

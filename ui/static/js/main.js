@@ -1,3 +1,4 @@
+//TODO: look through index.html (classes, ids)
 import RootViewManager from "./RootViewManager.js"
 
 document.addEventListener('DOMContentLoaded', function () {

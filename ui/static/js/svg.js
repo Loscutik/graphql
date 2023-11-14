@@ -1,10 +1,12 @@
+import { debounce } from "./helpers.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-export function SVGElement(elm, viewBox) {
-    this.svg = document.createElementNS(SVG_NS, "svg");
-    this.svg.setAttributeNS(null, "viewBox", `0 0 ${viewBox.width} ${viewBox.height}`);
-    elm.appendChild(this);
+export function CreateSvgElement(elm, viewBox) {
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttributeNS(null, "viewBox", `0 0 ${viewBox.width} ${viewBox.height}`);
+    elm.appendChild(svg);
+    return svg;
 }
 
 export const Colors = {
@@ -20,55 +22,76 @@ export const Colors = {
 };
 
 class Shape {
+    constructor(svgElm) {
+        this.svgElm = svgElm;
+    }
     color(color) {
-        this.setAttributeNS(null, "fill", colors[color]);
-        this.setAttributeNS(null, "fill-opacity", "0.5");
-        this.setAttributeNS(null, "stroke", colors[color]);
+        this.shape.setAttributeNS(null, "fill", Colors[`light_${color}`]);
+        this.shape.setAttributeNS(null, "fill-opacity", "0.5");
+        this.shape.setAttributeNS(null, "stroke", Colors[color]);
+        return this;
+    }
+
+    rotate(angle, x, y) {
+        this.shape.setAttributeNS(null, "transform", `rotate(${angle} ${x},${y})`);
         return this;
     }
 
     mouseOn(info) {
-        this.addEventListener("mouseover", (event) => {
-            this.setAttributeNS(null, "fill-opacity", "1");
+        this.shape.addEventListener("mouseover", (event) => {
+            console.log("go into shape", event.target);
+            this.shape.setAttributeNS(null, "fill-opacity", "1");
 
-            this.tooltip = document.createElement('div');
-            this.tooltip.className = "tooltip";
-            this.tooltip.style.left = `${event.clientX}px`;
-            this.tooltip.style.top = `${event.clientY}px`;
-
-            document.body.appendChild(this.tooltipe);
-
-            for (let field of info) {
-                const p = document.createElement('p');
-                p.innerHTML = `${field}: ${info[field]}`;
-                this.tooltipe.appendChild(p);
-            }
+            this.tooltip = new Tooltip(info);
+            this.tooltip.putAt(event.clientX + 2, event.clientY + window.scrollY + 2);
 
         });
 
-        this.addEventListener("mousemove", () => {
-                let x = e.clientX, y = e.clientY;
-                this.tooltip.style.left = `${x}px`;
-                this.tooltip.style.top = `${y}px`;   
+        this.shape.addEventListener("mousemove", (event) => {
+            console.log("move in shape", event.target);
+            this.tooltip.putAt(event.clientX + 2, event.clientY + window.scrollY + 2);
         });
 
-        this.addEventListener("mouseout", () => {
-            this.setAttributeNS(null, "fill-opacity", "0.5");
-
-            while (this.tooltip.hasChildNodes()) {
-                this.tooltip.removeChild(this.tooltip.firstChild);
-            }
+        this.shape.addEventListener("mouseout", (event) => {
+            console.log("out of shape", event.target);
+            this.shape.setAttributeNS(null, "fill-opacity", "0.5");
             this.tooltip.remove();
-
-            delete this.tooltip;
         });
+    } 
+}
 
+class Tooltip {
+    constructor(info) {
+        this.elm = document.createElement('div');
+        this.elm.className = "tooltip";
+
+        document.body.appendChild(this.elm);
+
+        for (let field in info) {
+            const p = document.createElement('p');
+            p.innerHTML = `${field}:<br />     ${info[field]}`;
+            this.elm.appendChild(p);
+        }
+    }
+
+    putAt(x, y) {
+        this.elm.style.left = `${x}px`;
+        this.elm.style.top = `${y}px`;
+    }
+
+    remove(){
+        while (this.elm.hasChildNodes()) {
+            this.elm.removeChild(this.elm.firstChild);
+        }
+        this.elm.remove();
+
+        delete this.elm;
     }
 }
 
 export class Rect extends Shape {
-    constructor(x, y, width, height, svgElm){
-        super();
+    constructor(x, y, width, height, svgElm) {
+        super(svgElm);
         this.shape = document.createElementNS(SVG_NS, "rect");
         this.shape.setAttributeNS(null, "x", x);
         this.shape.setAttributeNS(null, "y", y);
@@ -79,14 +102,88 @@ export class Rect extends Shape {
 }
 
 export class Sector extends Shape {
-    constructor(cx,cy, r, sectorAngle, rotation, svgElm) {
-        super();
+    constructor(cx, cy, r, sectorAngle, rotation, svgElm) {
+        super(svgElm);
         this.shape = document.createElementNS(SVG_NS, "path");
-        const largeArcFlag = sectorAngle > MapMath.PI ? 1:0;
-        const x = cx + r*Math.sin(sectorAngle);
-        const y = cy - r*Math.cos(sectorAngle);
+        const largeArcFlag = sectorAngle > MapMath.PI ? 1 : 0;
+        const x = cx + r * Math.sin(sectorAngle);
+        const y = cy - r * Math.cos(sectorAngle);
         this.shape.setAttributeNS(null, "d", `M ${cx} ${cy} v -${r} A ${r} ${r} 0 ${largeArcFlag} 1 ${x} ${y}`);
-        this.shape.setAttributeNS(null, "transform", `rotate(${rotation}, ${cx} ${cy})` );
+        this.shape.setAttributeNS(null, "transform", `rotate(${rotation}, ${cx} ${cy})`);
         svgElm.appendChild(this.shape);
     }
 }
+
+export class Line extends Shape {
+    constructor(x1, y1, x2, y2, svgElm) {
+        super(svgElm);
+        this.shape = document.createElementNS(SVG_NS, 'line');
+        this.shape.setAttributeNS(null, 'x1', `${x1}`);
+        this.shape.setAttributeNS(null, 'y1', `${y1}`);
+        this.shape.setAttributeNS(null, 'x2', `${x2}`);
+        this.shape.setAttributeNS(null, 'y2', `${y2}`);
+
+        svgElm.appendChild(this.shape);
+
+    }
+
+    // color(color) {
+    //     this.shape.setAttributeNS(null, "stroke", Colors[color]);
+    //     return this;
+    // }
+}
+
+export class Text extends Shape {
+    constructor(x, y, text, svgElm) {
+        super(svgElm);
+        this.shape = document.createElementNS(SVG_NS, 'text');
+        this.shape.setAttributeNS(null, 'x', `${x}`);
+        this.shape.setAttributeNS(null, 'y', `${y}`);
+        this.shape.innerHTML = text;
+
+        svgElm.appendChild(this.shape);
+
+    }
+
+    color(color) {
+        this.shape.setAttributeNS(null, "fill", Colors[color]);
+        return this;
+    }
+}
+
+export class Axises{
+    constructor(xStart, yStart, xEnd, yEnd,yLabelsData, svg) {
+        this.lines={};
+        this.lines.xAxise = new Line(xStart, yStart, xEnd, yStart, svg);
+        this.lines.yAxise = new Line(xStart, yStart, xStart, yEnd, svg);
+        this.yLabels =[];
+        for(let labelData of yLabelsData){
+            const label={};
+            label.mark = new Line(xStart - 5, yStart - labelData.amount, xStart, yStart - labelData.amount, svg);
+            label.text = new Text(0, yStart - labelData.amount, labelData.text, svg);
+            this.yLabels.push(label);
+        }
+    }
+
+    colorLines(color) {
+        for(let line in this.lines) {
+            this.lines[line].color(color);
+        }
+        return this;
+    }
+
+    colorMarks(color) {
+        for(let label of this.yLabels) {
+            label.mark.color(color);
+        }
+        return this;
+    }
+
+    colorTextes(color) {
+        for(let label of this.yLabels) {
+            label.text.color(color);
+        }
+        return this;
+    }
+}
+    

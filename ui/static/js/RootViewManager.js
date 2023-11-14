@@ -7,12 +7,13 @@ const KoodGraphQLAPI = "https://01.kood.tech/api/graphql-engine/v1/graphql/"
 export default class RootViewManager {
   constructor() {
 
+    this.spinner = document.getElementById("loginSpinner")
+
+
     this.views = {
       login: new LoginView(this),
 
     };
-
-    //TODO del : document.addEventListener(this.loginSuccess.eventName, this.handleSuccessfulLogin);
 
     this.currentView = this.views.login;
     this.currentView.show();
@@ -20,7 +21,7 @@ export default class RootViewManager {
 
       this.views.login.showAnimationLoginForm();
 
-    }, 250)
+    }, 200)
 
     this._authJWT = "";
 
@@ -45,6 +46,7 @@ export default class RootViewManager {
   // ------------------------------ HANDLE LOGIN ------------------------------
 
   async handleSuccessfulLogin(loginPayload) {
+    this.spinner.style.display = "block";
     this.authJWT = loginPayload.jwt;
     this.views.dashboard = new DashboardView(this, loginPayload.userID);
     this.getInfoForDashboard()
@@ -55,11 +57,16 @@ export default class RootViewManager {
           queryBlock.setGraphQLResult(queriesResults[idx].data);
         });
         
-        this.switchView(this.views.dashboard);
         this.views.dashboard.showUsernameInNavbar();
         this.views.dashboard.showUserInformation();
-      })
-      .catch((error) => document.getElementById("errMessage").textContent = error);
+    this.spinner.style.display = "none";
+    
+    this.switchView(this.views.dashboard);
+  })
+  .catch((error) => {
+        this.spinner.style.display = "none";
+        document.getElementById("errMessage").textContent = error;
+      });
   }
 
   async getInfoForDashboard() {
