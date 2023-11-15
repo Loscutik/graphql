@@ -1,6 +1,7 @@
 //TODO use graphQL variable instead of using `${...}` in parametrs
 
 import { CreateSvgElement, Rect, Sector, Line, Text, Axises } from "./svg.js";
+import { turnIntoDateLocaleDateString } from "./helpers.js";
 
 //TODO change to use text of query instead of creating it in the function - func getGraphQLQuery will return query and vars
 export class GraphQLQueryCreator {
@@ -169,12 +170,7 @@ export class XP extends GraphQLQueryCreator {
     drawGistOf(transactionsResults, idx, xAxis, yAxis, scaleX, scaleY, svg) {
         const height = transactionsResults[idx].amount * scaleY;
         const x = xAxis + idx * scaleX
-        const createdAt = (new Date(transactionsResults[idx].createdAt))
-            .toLocaleDateString(undefined, {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-            });
+        const createdAt = turnIntoDateLocaleDateString(transactionsResults[idx].createdAt);
 
         const gist = new Rect(x, yAxis - height, scaleX, height, svg);
         gist.color("green")
@@ -222,17 +218,66 @@ export class Audit extends GraphQLQueryCreator {
     }
 
     setGraphQLResult(queryResult) {
-        console.log("data transaction ", queryResult);
-
+        // save the results in the map where the key is the project's name and sorted by the received points
+        this.projects = new Map();
         this.totalRecieved = 0;
+        queryResult.recieved.sort((a, b) => {
+            if (a.amount < b.amount) return -1;
+            if (a.amount > b.amount) return 1;
+            return 0;
+        })
+        // process with received points
         for (let recieved of queryResult.recieved) {
             this.totalRecieved += recieved.amount;
+
+            if (this.projects.has(recieved.object.name)) {
+                this.projects.get(recieved.object.name).recieved += recieved.amount;
+            } else {
+                this.projects.set(recieved.object.name,
+                    {
+                        recieved: recieved.amount,
+                        done: 0
+                    });
+            }
         }
 
+        // process with done points
         this.totalDone = 0;
         for (let done of queryResult.done) {
             this.totalDone += done.amount;
+
+            if (this.projects.has(done.object.name)) {
+                this.projects.get(done.object.name).done += done.amount;
+            } else {
+                this.projects.set(done.object.name,
+                    {
+                        recieved: 0,
+                        done: done.amount
+                    });
+            }
         }
+
+        // find max and min poins (for the graph)
+        this.totalByProjectMin = this.totalDone > this.totalRecieved ? this.totalDone : this.totalRecieved;
+        this.totalByProjectMax = 0;
+        for (let points of this.projects.values()) {
+            if (points.recieved !== 0) {
+                if (points.recieved < this.totalByProjectMin) {
+                    this.totalByProjectMin = points.recieved;
+                } else if (points.recieved > this.totalByProjectMax) {
+                    this.totalByProjectMax = points.recieved;
+                }
+            }
+
+            if (points.done !== 0) {
+                if (points.done < this.totalByProjectMin) {
+                    this.totalByProjectMin = points.done;
+                } else if (points.done > this.totalByProjectMax) {
+                    this.totalByProjectMax = points.done;
+                }
+            }
+        }
+
     }
 
     showDataInTable(tbodyElm) {
@@ -250,58 +295,66 @@ export class Audit extends GraphQLQueryCreator {
     }
 
     drawGraph(wrapperElm) {
-        const coeff = 40;
+        const coeff = 8;
         const viewBox = {}
-        viewBox.width = coeff * (this.numberOfTransactions + 6);
+        viewBox.width = coeff * 2 * (this.projects.size + 6);
         viewBox.height = Math.round(viewBox.width / 1.3);
 
         const xStart = 40;
         const yStart = viewBox.height - viewBox.height / 3;
         const scaleX = coeff;
-        const scaleY = (yStart - scaleX) / this.maxAmount;
+        const scaleY = (yStart - scaleX) / this.totalByProjectMax;
 
         const svg = CreateSvgElement(wrapperElm, viewBox);
 
         const yLabels = [
             {
-                amount: this.minAmount * scaleY,
-                text: `${this.minAmount / 1000}Kb`
+                amount: this.totalByProjectMin * scaleY,
+                text: `${this.totalByProjectMin / 1000}Kb`
             },
             {
-                amount: this.maxAmount * scaleY,
-                text: `${this.maxAmount / 1000}Kb`
+                amount: this.totalByProjectMax * scaleY,
+                text: `${this.totalByProjectMax / 1000}Kb`
             },];
-        (new Axises(xStart, yStart, viewBox.width, 0, yLabels, svg)).colorLines("green").colorMarks("green").colorTextes("green");
+        (new Axises(xStart, yStart, viewBox.width, 0, yLabels, svg)).colorLines("light_gray").colorMarks("light_gray").colorTextes("light_gray");
 
-        for (let i = 0; i < this.queryResult.transaction.length; i++) {
-            this.drawGistOf(this.queryResult.transaction, i, xStart, yStart, scaleX, scaleY, svg);
-        }
+        let idx = 0;
+        this.projects.forEach((points, projectName) => {
+            this.drawGistOf(projectName, points, idx, xStart, yStart, scaleX, scaleY, svg);
+            idx++;
+        });
 
     }
 
-    drawGistOf(transactionsResults, idx, xAxis, yAxis, scaleX, scaleY, svg) {
-        const height = transactionsResults[idx].amount * scaleY;
-        const x = xAxis + idx * scaleX
-        const createdAt = (new Date(transactionsResults[idx].createdAt))
-            .toLocaleDateString(undefined, {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-            });
+    drawGistOf(projectName, points, idx, xAxis, yAxis, scaleX, scaleY, svg) {
+        // Received
+        let x = xAxis + 2 * idx * scaleX;
+        let height = points.recieved * scaleY;
 
-        const gist = new Rect(x, yAxis - height, scaleX, height, svg);
-        gist.color("green")
+        let gist = new Rect(x, yAxis - height, scaleX, height, svg);
+        gist.color("blue");
+
+        // Done
+        x += scaleX;
+        height = points.done * scaleY;
+
+        gist = new Rect(x, yAxis - height, scaleX, height, svg);
+        gist.color("yellow");
+
+        (new Text(x, yAxis + scaleX, projectName, svg))
+            .color("light_gray")
+            .rotate(60, x, yAxis + scaleX);
+
+            // received and done 
+        height = Math.max(points.recieved, points.done) * scaleY;
+
+        gist = new Rect(x - scaleX, yAxis - height, 2 * scaleX, height, svg);
+        gist.stroke("light_gray").fill("light_paper")
             .mouseOn({
-                Project: transactionsResults[idx].object.name,
-                Created: createdAt,
-                XPoints: transactionsResults[idx].amount,
+                Project: projectName,
+                recieved: points.recieved,
+                done: points.done,
             });
-
-        const middle = scaleX / 2;
-        (new Text(x + middle, yAxis + middle, transactionsResults[idx].object.name, svg))
-            .color("green")
-            .rotate(60, x + middle, yAxis + middle);
-
 
     }
 }
@@ -386,11 +439,4 @@ function createHeaderCellInRow(trElm, valueInCell) {
     return th;
 }
 
-function turnIntoDateLocaleDateString(fullDate) {
-    return (new Date(fullDate))
-        .toLocaleDateString(undefined, {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-        });
-}
+

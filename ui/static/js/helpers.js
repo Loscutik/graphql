@@ -40,3 +40,13 @@ export function debounce(fn, wait, leading) {
     return debounced;
 }
 
+export function turnIntoDateLocaleDateString(fullDate) {
+    return (new Date(fullDate))
+        .toLocaleDateString(undefined, {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+        });
+}
+
+

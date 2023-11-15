@@ -19,17 +19,31 @@ export const Colors = {
     yellow: "#f9d908",
     light_yellow: "#fdf09c",
     paper: "#f7f1da",
+    light_paper: "#fdfcf8",
+    light_gray: '#c3c6c2',
 };
 
 class Shape {
     constructor(svgElm) {
         this.svgElm = svgElm;
     }
+
     color(color) {
         this.shape.setAttributeNS(null, "fill", Colors[`light_${color}`]);
         this.shape.setAttributeNS(null, "fill-opacity", "0.5");
         this.shape.setAttributeNS(null, "stroke", Colors[color]);
         return this;
+    }
+
+    stroke(color){
+        this.shape.setAttributeNS(null, "stroke", Colors[color]);
+        return this;
+    }
+
+    fill(color){
+        this.shape.setAttributeNS(null, "fill", Colors[color]);
+        this.shape.setAttributeNS(null, "fill-opacity", "0.5");
+        return this; 
     }
 
     rotate(angle, x, y) {
@@ -39,7 +53,6 @@ class Shape {
 
     mouseOn(info) {
         this.shape.addEventListener("mouseover", (event) => {
-            console.log("go into shape", event.target);
             this.shape.setAttributeNS(null, "fill-opacity", "1");
 
             this.tooltip = new Tooltip(info);
@@ -48,12 +61,10 @@ class Shape {
         });
 
         this.shape.addEventListener("mousemove", (event) => {
-            console.log("move in shape", event.target);
             this.tooltip.putAt(event.clientX + 2, event.clientY + window.scrollY + 2);
         });
 
         this.shape.addEventListener("mouseout", (event) => {
-            console.log("out of shape", event.target);
             this.shape.setAttributeNS(null, "fill-opacity", "0.5");
             this.tooltip.remove();
         });

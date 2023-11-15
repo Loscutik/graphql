@@ -77,8 +77,9 @@ export default class {
                 infoTableBlock.showDataInTable(tbody);
             }
         }
-
+//TODO: put this in the loop
         this.userInfoTables.XPamount[0].drawGraph(document.getElementById("XPGraph"));
+        this.userInfoTables.audit[0].drawGraph(document.getElementById("auditGraph"));
     }
 
     forEachUserInfoTables(callback) {
