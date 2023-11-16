@@ -2,9 +2,15 @@ import { debounce } from "./helpers.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-export function CreateSvgElement(elm, viewBox) {
+export function CreateSvgElement(elm, viewBox, width, height) {
     const svg = document.createElementNS(SVG_NS, "svg");
     svg.setAttributeNS(null, "viewBox", `0 0 ${viewBox.width} ${viewBox.height}`);
+    if(width){
+        svg.setAttributeNS(null, "width", width);
+    }
+    if(height){
+    svg.setAttributeNS(null, "height", height);
+    }
     elm.appendChild(svg);
     return svg;
 }

@@ -48,8 +48,8 @@ export default class {
         for (let tableID in this.userInfoTables) {
             document.querySelector(`#${tableID} tbody`).innerHTML = '';
         }
-        for(let graph of document.querySelectorAll('.graph')){
-            graph.innerHTML ='';
+        for (let graph of document.querySelectorAll('.graph')) {
+            graph.innerHTML = '';
         }
         this.navbarUsername.textContent = "";
 
@@ -76,11 +76,11 @@ export default class {
             for (let infoTableBlock of infoTableBlocks) {
                 infoTableBlock.showDataInTable(tbody);
             }
+            if (tableID!=="userBaseInfo"){
+                infoTableBlocks[0].drawGraph(document.getElementById(`${tableID}Graph`))
+            }
+
         }
-//TODO: put this in the loop
-        this.userInfoTables.XPamount[0].drawGraph(document.getElementById("XPGraph"));
-        this.userInfoTables.audit[0].drawGraph(document.getElementById("auditGraph"));
-        this.userInfoTables.skills[0].drawGraph(document.getElementById("skillsGraph"));
     }
 
     forEachUserInfoTables(callback) {

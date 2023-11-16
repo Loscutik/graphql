@@ -130,11 +130,16 @@ export class XP extends GraphQLQueryCreator {
         createHeaderCellInRow(tr, this.eventFullName);
 
         let td = createCellInRow(tr, `${Math.round(this.totalXP / 1000)} Kb`);
-        td.classList.add("text-center")
+        td.classList.add("text-center");
         td = createCellInRow(tr, this.userLevel);
-        td.classList.add("text-center")
+        td.classList.add("text-center");
         td = createCellInRow(tr, this.numberOfTransactions);
-        td.classList.add("text-center")
+        td.classList.add("text-center");
+
+        if (this.eventFullName.toLowerCase().startsWith("div")) {
+            td = createCellInRow(tr, "");
+            drawMarker(td, "green");
+        }
     }
 
     drawGraph(wrapperElm) {
@@ -278,17 +283,25 @@ export class Audit extends GraphQLQueryCreator {
             }
         }
 
+        this.colors = {
+            recieved: "blue",
+            done: "yellow",
+        }
+
     }
 
-    //TODO add a color markers for received and done
     showDataInTable(tbodyElm) {
         let tr = createRowInTable(tbodyElm);
         createHeaderCellInRow(tr, this.details.recieved.amount);
         createCellInRow(tr, `${Math.round(this.totalRecieved / 1000)} Kb`);
+        let td = createCellInRow(tr, "");
+        drawMarker(td, this.colors.recieved);
 
         tr = createRowInTable(tbodyElm);
         createHeaderCellInRow(tr, this.details.done.amount);
         createCellInRow(tr, `${Math.round(this.totalDone / 1000)} Kb`);
+        td = createCellInRow(tr, "");
+        drawMarker(td, this.colors.done);
 
         tr = createRowInTable(tbodyElm);
         createHeaderCellInRow(tr, "Audits ratio");
@@ -333,14 +346,14 @@ export class Audit extends GraphQLQueryCreator {
         let height = points.recieved * scaleY;
 
         let gist = new Rect(x, yAxis - height, scaleX, height, svg);
-        gist.color("blue");
+        gist.color(this.colors.recieved);
 
         // Done
         x += scaleX;
         height = points.done * scaleY;
 
         gist = new Rect(x, yAxis - height, scaleX, height, svg);
-        gist.color("yellow");
+        gist.color(this.colors.done);
 
         (new Text(x, yAxis + scaleX, projectName, svg))
             .color("light_gray")
@@ -432,7 +445,6 @@ export class Skills extends GraphQLQueryCreator {
         });
 
     }
-    //TODO: this
     drawGistOf(skillName, amount, idx, xCentre, yCentre, R, sectorAngle, textPlaceRadius, svg) {
         const currentRotateAngle = sectorAngle * idx;
         let gist = new Sector(xCentre, yCentre, R * amount / 100, sectorAngle, currentRotateAngle * 180 / Math.PI, svg);
@@ -447,7 +459,7 @@ export class Skills extends GraphQLQueryCreator {
             .color("light_gray")
             .setFontSize(fontSize);
 
-            // wait until the browser has loaded the text to use getBoundingClientRect()
+        // wait until the browser has loaded the text to use getBoundingClientRect()
         setTimeout(() => {
             const textWidth = text.shape.getBoundingClientRect().width;
             const shiftTextAngle = currentRotateAngle + Math.sin(sectorAngle / 2) - textWidth / textPlaceRadius / 2;
@@ -498,6 +510,15 @@ function createHeaderCellInRow(trElm, valueInCell) {
 
     trElm.appendChild(th);
     return th;
+}
+
+function drawMarker(wrapperElm, color) {
+    setTimeout(() => {
+        const size = wrapperElm.getBoundingClientRect().height/2;
+
+        const svg = CreateSvgElement(wrapperElm, { width: size, height: size }, size, size);
+        (new Rect(1, 1, size-2, size-2, svg)).color(color);
+    }, 200);
 }
 
 
