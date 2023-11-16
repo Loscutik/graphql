@@ -148,10 +148,11 @@ td {
 /* ------------------------------ TOOLTIP --------------------------- */
 .tooltip {
     width: auto;
-    ;
     position: absolute;
     opacity: 0.85;
     background: var(--paper);
+    padding-top: 10px;
+    padding-left: 10px;
 }
 
 .tooltip p {

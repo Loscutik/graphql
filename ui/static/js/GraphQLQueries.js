@@ -1,6 +1,6 @@
 //TODO use graphQL variable instead of using `${...}` in parametrs
 
-import { CreateSvgElement, Rect, Sector, Line, Text, Axises } from "./svg.js";
+import { CreateSvgElement, Rect, Circle, Sector, Line, Text, Axises } from "./svg.js";
 import { turnIntoDateLocaleDateString } from "./helpers.js";
 
 //TODO change to use text of query instead of creating it in the function - func getGraphQLQuery will return query and vars
@@ -280,6 +280,7 @@ export class Audit extends GraphQLQueryCreator {
 
     }
 
+    //TODO add a color markers for received and done
     showDataInTable(tbodyElm) {
         let tr = createRowInTable(tbodyElm);
         createHeaderCellInRow(tr, this.details.recieved.amount);
@@ -345,7 +346,7 @@ export class Audit extends GraphQLQueryCreator {
             .color("light_gray")
             .rotate(60, x, yAxis + scaleX);
 
-            // received and done 
+        // received and done 
         height = Math.max(points.recieved, points.done) * scaleY;
 
         gist = new Rect(x - scaleX, yAxis - height, 2 * scaleX, height, svg);
@@ -394,8 +395,68 @@ export class Skills extends GraphQLQueryCreator {
         for (let [skill, skillValue] of this.userSkills) {
             let tr = createRowInTable(tbodyElm);
             createHeaderCellInRow(tr, skill);
-            createCellInRow(tr, skillValue);
+            createCellInRow(tr, `${skillValue}%`);
         }
+    }
+
+    drawGraph(wrapperElm) {
+        const viewBox = {}
+        viewBox.width = 500;
+        viewBox.height = viewBox.width;
+
+        const xCentre = viewBox.width / 2;
+        const yCentre = viewBox.height / 2;
+        const R = viewBox.width / 2 - viewBox.width / 20;
+        const sectorAngleRadian = 2 * Math.PI / this.userSkills.size;
+        // const scaleX = coeff;
+        // const scaleY = (yStart - scaleX) / this.totalByProjectMax;
+
+        const svg = CreateSvgElement(wrapperElm, viewBox);
+        (new Circle(xCentre, yCentre, R, svg)).color("yellow");
+
+        // radial lines
+        for (let i = 0; i < this.userSkills.size; i++) {
+            let angle = i * sectorAngleRadian;
+            (new Line(xCentre, yCentre, xCentre + R * Math.sin(angle), yCentre - R * Math.cos(angle), svg)).color("blue");
+            for (let i = 1; i < 10; i++) {
+                let r = R * i / 10;
+                (new Circle(xCentre + r * Math.sin(angle), yCentre - r * Math.cos(angle), 1, svg)).color("blue");
+            }
+        }
+
+        let idx = 0;
+        const textPlaceRadius = R * 1.05;
+        this.userSkills.forEach((amount, skillName) => {
+            this.drawGistOf(skillName, amount, idx, xCentre, yCentre, R, sectorAngleRadian, textPlaceRadius, svg);
+            idx++;
+        });
+
+    }
+    //TODO: this
+    drawGistOf(skillName, amount, idx, xCentre, yCentre, R, sectorAngle, textPlaceRadius, svg) {
+        const currentRotateAngle = sectorAngle * idx;
+        let gist = new Sector(xCentre, yCentre, R * amount / 100, sectorAngle, currentRotateAngle * 180 / Math.PI, svg);
+        gist.color("blue")
+            .mouseOn({
+                Skill: skillName,
+                Amount: amount,
+            });
+
+        const fontSize = 12;
+        const text = (new Text(0, 0, skillName, svg))
+            .color("light_gray")
+            .setFontSize(fontSize);
+
+            // wait until the browser has loaded the text to use getBoundingClientRect()
+        setTimeout(() => {
+            const textWidth = text.shape.getBoundingClientRect().width;
+            const shiftTextAngle = currentRotateAngle + Math.sin(sectorAngle / 2) - textWidth / textPlaceRadius / 2;
+            const x = xCentre + textPlaceRadius * Math.sin(shiftTextAngle);
+            const y = yCentre - textPlaceRadius * Math.cos(shiftTextAngle);
+            text.move(x, y)
+                .rotate((currentRotateAngle + 0.5 * sectorAngle) * 180 / Math.PI, x, y);
+        }, 400)
+
     }
 }
 

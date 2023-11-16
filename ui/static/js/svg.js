@@ -50,6 +50,11 @@ class Shape {
         this.shape.setAttributeNS(null, "transform", `rotate(${angle} ${x},${y})`);
         return this;
     }
+    move (x, y) {
+        this.shape.setAttributeNS(null, "x", `${x}`);
+        this.shape.setAttributeNS(null, "y", `${y}`);
+        return this;
+    }
 
     mouseOn(info) {
         this.shape.addEventListener("mouseover", (event) => {
@@ -112,11 +117,23 @@ export class Rect extends Shape {
     }
 }
 
+export class Circle extends Shape {
+    constructor(cx=1, cy=1, r=1, svgElm){
+        super(svgElm);
+        this.shape = document.createElementNS(SVG_NS, "circle");
+        this.shape.setAttributeNS(null, 'cx', `${cx}`);
+        this.shape.setAttributeNS(null, 'cy', `${cy}`);
+        this.shape.setAttributeNS(null, 'r', `${r}`);
+        svgElm.appendChild(this.shape);
+
+    }
+}
+
 export class Sector extends Shape {
-    constructor(cx, cy, r, sectorAngle, rotation, svgElm) {
+    constructor(cx=1, cy=1, r=1, sectorAngle =Math.PI, rotation=0, svgElm) {
         super(svgElm);
         this.shape = document.createElementNS(SVG_NS, "path");
-        const largeArcFlag = sectorAngle > MapMath.PI ? 1 : 0;
+        const largeArcFlag = sectorAngle > Math.PI ? 1 : 0;
         const x = cx + r * Math.sin(sectorAngle);
         const y = cy - r * Math.cos(sectorAngle);
         this.shape.setAttributeNS(null, "d", `M ${cx} ${cy} v -${r} A ${r} ${r} 0 ${largeArcFlag} 1 ${x} ${y}`);
@@ -138,10 +155,10 @@ export class Line extends Shape {
 
     }
 
-    // color(color) {
-    //     this.shape.setAttributeNS(null, "stroke", Colors[color]);
-    //     return this;
-    // }
+    color(color) {
+        this.shape.setAttributeNS(null, "stroke", Colors[color]);
+        return this;
+    }
 }
 
 export class Text extends Shape {
@@ -160,6 +177,11 @@ export class Text extends Shape {
         this.shape.setAttributeNS(null, "fill", Colors[color]);
         return this;
     }
+
+    setFontSize(size) {
+        this.shape.setAttributeNS(null, "font-size", `${size}`);
+        return this;
+    } 
 }
 
 export class Axises{

@@ -80,6 +80,7 @@ export default class {
 //TODO: put this in the loop
         this.userInfoTables.XPamount[0].drawGraph(document.getElementById("XPGraph"));
         this.userInfoTables.audit[0].drawGraph(document.getElementById("auditGraph"));
+        this.userInfoTables.skills[0].drawGraph(document.getElementById("skillsGraph"));
     }
 
     forEachUserInfoTables(callback) {
