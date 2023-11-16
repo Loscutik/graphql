@@ -73,12 +73,13 @@ export default class RootViewManager {
     const promisesOfFetchGraphQL = [];
     this.views.dashboard.forEachUserInfoTables((queryBlock) => {
       let query = queryBlock.getGraphQLQuery();
-      console.log(query)
+      console.log(JSON.stringify( query ));
+
+
       promisesOfFetchGraphQL.push(this.fetchGraphQL(query));
 
     });
 
-    console.log("promises: ", promisesOfFetchGraphQL)
     return Promise.all(promisesOfFetchGraphQL)
   }
 
@@ -105,7 +106,7 @@ export default class RootViewManager {
     const fetchInit = {
       method: "POST",
       headers,
-      body: JSON.stringify({ query })
+      body: JSON.stringify( query )
     }
 
     return fetch(KoodGraphQLAPI, fetchInit)

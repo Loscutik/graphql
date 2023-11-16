@@ -3,10 +3,24 @@
 import { CreateSvgElement, Rect, Circle, Sector, Line, Text, Axises } from "./svg.js";
 import { turnIntoDateLocaleDateString } from "./helpers.js";
 
-//TODO change to use text of query instead of creating it in the function - func getGraphQLQuery will return query and vars
+//TODO may be change to use text of query instead of creating it in the function - func getGraphQLQuery will return query and vars
 export class GraphQLQueryCreator {
     getGraphQLQuery() {
-        let query = ' { \n';
+        const queryName = this.constructor.name;
+        let varsDeclaration;
+        let variables = {};
+        if (this.variables?.length > 0) {
+            varsDeclaration = '(';
+            for (let variable of this.variables) {
+                varsDeclaration += ` $${variable.name}: ${variable.type} `;
+                variables[variable.name] = variable.value;
+            }
+            varsDeclaration += ')';
+        } else {
+            varsDeclaration = '';
+        }
+
+        let query = `query ${queryName}${varsDeclaration} { \n`;
         for (let key in this.details) {
             query += key;
             if (typeof this.details[key] === "object") {
@@ -14,7 +28,10 @@ export class GraphQLQueryCreator {
             }
         }
         query += '\n}';
-        return query;
+
+
+
+        return { query, variables };
     }
 
     setGraphQLResult(queryResult) {
@@ -42,7 +59,6 @@ export class User extends GraphQLQueryCreator {
     }
 
     showDataInTable(tbodyElm) {
-        console.log("data ", this.queryResult);
         const userIdentificationFields = this.details.user;
         const userIdentification = this.queryResult.user[0];
 
@@ -74,6 +90,7 @@ export class XP extends GraphQLQueryCreator {
         super();
 
         this.event = event;
+        const regex = `${event}.*`;
         this.details = {
             transaction: {
                 amount: "Total XP",
@@ -81,7 +98,7 @@ export class XP extends GraphQLQueryCreator {
                     name: "project name",
                 },
                 createdAt: "audited at",
-                parametrs: `(where: {type: { _eq: "xp"} _and:{event:{object:{name:{_iregex: "${event}.*"}}}}})`,
+                parametrs: `(where: {type: { _eq: "xp"} _and:{event:{object:{name:{_iregex: $event}}}}})`,
             },
             event_user: {
                 level: "Level",
@@ -91,9 +108,20 @@ export class XP extends GraphQLQueryCreator {
                     }
                 },
 
-                parametrs: `(where: {userId:{ _eq: ${userID} } _and: {event: {object: {name: {_iregex: "${event}.*"}}}}})`,
+                parametrs: `(where: {userId:{ _eq: $userID } _and: {event: {object: {name: {_iregex: $event}}}}})`,
             }
-        };
+        }
+        
+        this.variables = [{
+            name: "event",
+            type: "String",
+            value: `${event}.*`
+        },
+        {
+            name: "userID",
+            type: "Int",
+            value: userID,
+        },]
 
         Object.defineProperty(this.details.transaction, "parametrs", { enumerable: false });
         Object.defineProperty(this.details.event_user, "parametrs", { enumerable: false });
@@ -514,10 +542,10 @@ function createHeaderCellInRow(trElm, valueInCell) {
 
 function drawMarker(wrapperElm, color) {
     setTimeout(() => {
-        const size = wrapperElm.getBoundingClientRect().height/2;
+        const size = wrapperElm.getBoundingClientRect().height / 2;
 
         const svg = CreateSvgElement(wrapperElm, { width: size, height: size }, size, size);
-        (new Rect(1, 1, size-2, size-2, svg)).color(color);
+        (new Rect(1, 1, size - 2, size - 2, svg)).color(color);
     }, 200);
 }
 
