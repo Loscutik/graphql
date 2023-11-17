@@ -20,7 +20,7 @@
 
 @media screen and (min-width: 1200px) {
     body{
-        margin: 0 200;
+        margin: 0 100;
     }
 }
 
@@ -55,7 +55,6 @@
 #message {
     margin-top: -2vh;
     margin-bottom: 2vh;
-    -opacity: 0;
 }
 
 #loginForm {
@@ -79,8 +78,8 @@
     opacity: 0;
 
     display: inline-block;
-    width: 1rem;
-    height: 1rem;
+    width: 0.5rem;
+    height: 0.5rem;
     vertical-align: -0.125em;
     border-radius: 50%;
 }
@@ -122,12 +121,8 @@
 
 .navbar-brand {
     letter-spacing: -0.04em;
-    cursor: pointer;
 }
 
-.navbar-brand:hover {
-    color: var(--hover-gray);
-}
 
 .nav-link:hover {
     color: var(--text-dark);

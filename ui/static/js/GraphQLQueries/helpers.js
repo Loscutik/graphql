@@ -1,3 +1,5 @@
+import { CreateSvgElement, Rect } from "./svg.js";
+
 export function atobURL(input) {
     // Replace non-url compatible chars with base64 standard chars
     input = input
@@ -49,4 +51,38 @@ export function turnIntoDateLocaleDateString(fullDate) {
         });
 }
 
+export function toKb(value) {
+    return `${Math.round(value / 1000)} Kb`
+}// ------------------------ CREATE TABLE CELLS----------------------
+
+export function createRowInTable(tbodyElm) {
+    const tr = document.createElement('tr');
+    tbodyElm.appendChild(tr);
+    return tr;
+} export function createCellInRow(trElm, valueInCell) {
+    const td = document.createElement('td');
+    td.classList = "text-decoration-none";
+    td.textContent = valueInCell;
+
+    trElm.appendChild(td);
+    return td;
+}
+export function createHeaderCellInRow(trElm, valueInCell) {
+    const th = document.createElement('th');
+    th.classList = "text-decoration-none";
+    th.setAttribute("scope", "row");
+    th.textContent = valueInCell;
+
+    trElm.appendChild(th);
+    return th;
+}
+export function drawMarker(wrapperElm, color) {
+    // wait for tables to be rendered
+    setTimeout(() => {
+        const size = wrapperElm.getBoundingClientRect().height / 2;
+
+        const svg = CreateSvgElement(wrapperElm, { width: size, height: size }, size, size);
+        (new Rect(1, 1, size - 2, size - 2, svg)).color(color);
+    }, 200);
+}
 

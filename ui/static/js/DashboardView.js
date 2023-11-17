@@ -1,9 +1,4 @@
-
-// import { getCurrentISODate } from "./helpers.js";
-// import { STRINGS } from "./ConstantStrings.js";
-
-import * as graphQL from "./GraphQLQueries.js";
-import * as XPJs from "./svg.js";
+import { User, XP, Audit, Skills } from "./GraphQLQueries.js";
 
 export default class {
     constructor(rootManager, userID) {
@@ -16,19 +11,11 @@ export default class {
         this.navbarUsername = document.getElementById("navbarUsername")
         this.logOutButton = document.getElementById("logout")
 
-        this.userBaseInfoElm = document.getElementById("userBaseInfo")
-        this.XPamountElm = document.getElementById("XPamount")
-        this.XPInTimePeriodElm = document.getElementById("XPInTimePeriod")
-        this.auditMarksElm = document.getElementById("auditMarks")
-        this.auditGraphElm = document.getElementById("auditGraph")
-        this.skillsMarksElm = document.getElementById("fullPostContent")
-        this.skillsGraphElm = document.getElementById("skillsGraph")
-
         this.userInfoTables = {
-            userBaseInfo: [new graphQL.User()],
-            XPamount: [new graphQL.XP(this.userID, "Div"), new graphQL.XP(this.userID, "Piscine Go"), new graphQL.XP(this.userID, "Piscine JS")],
-            audit: [new graphQL.Audit()],
-            skills: [new graphQL.Skills()],
+            userBaseInfo: [new User()],
+            XPamount: [new XP(this.userID, "Div"), new XP(this.userID, "Piscine Go"), new XP(this.userID, "Piscine JS")],
+            audit: [new Audit()],
+            skills: [new Skills()],
         }
     }
 
@@ -66,23 +53,6 @@ export default class {
 
     // ------------------------ FILL IN USER DATA ----------------------
 
-    showUsernameInNavbar() {
-        this.navbarUsername.textContent = "Welcome, " + this.userInfoTables.userBaseInfo[0].getUserFirstName() + "! Have a look at your progress!";
-    }
-
-    showUserInformation() {
-        for (let [tableID, infoTableBlocks] of Object.entries(this.userInfoTables)) {
-            const tbody = document.querySelector(`#${tableID} tbody`);
-            for (let infoTableBlock of infoTableBlocks) {
-                infoTableBlock.showDataInTable(tbody);
-            }
-            if (tableID!=="userBaseInfo"){
-                infoTableBlocks[0].drawGraph(document.getElementById(`${tableID}Graph`))
-            }
-
-        }
-    }
-
     forEachUserInfoTables(callback) {
         let idx = 0;
         for (let infoTable of Object.values(this.userInfoTables)) {
@@ -93,16 +63,22 @@ export default class {
         }
     }
 
+    showUsernameInNavbar() {
+        this.navbarUsername.textContent = "Welcome, " + this.userInfoTables.userBaseInfo[0].getUserFirstName() + "! Have a look at your progress!";
+    }
 
-    // cleanNewPostFormErrors() {
-    //     document.getElementById("newPostCategoryWrapper").classList.remove("is-invalid")
-    //     document.getElementById("newPostCategoryLabel").innerHTML = "Pick a category";
-    //     document.getElementById("newPostTitle").classList.remove("is-invalid")
-    //     document.getElementById("newPostTitleLabel").innerHTML = "Post title";
-    //     document.getElementById("newPostText").classList.remove("is-invalid")
-    //     document.getElementById("newPostTextLabel").innerHTML = "Post text";
-    // }
+    showUserInformation() {
+        for (let [tableID, infoTableBlocks] of Object.entries(this.userInfoTables)) {
+            const tbody = document.querySelector(`#${tableID} tbody`);
+            for (let infoTableBlock of infoTableBlocks) {
+                infoTableBlock.showDataInTable(tbody);
+            }
+            if (tableID !== "userBaseInfo") {
+                infoTableBlocks[0].drawGraph(document.getElementById(`${tableID}Graph`))
+            }
 
+        }
+    }
 }
 
 

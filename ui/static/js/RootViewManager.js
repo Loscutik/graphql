@@ -1,30 +1,39 @@
 import LoginView from "./LoginView.js";
 import DashboardView from "./DashboardView.js";
 
-const LOGIN = "login"
-const KoodGraphQLAPI = "https://01.kood.tech/api/graphql-engine/v1/graphql/"
+const KoodGraphQLAPI = "https://01.kood.tech/api/graphql-engine/v1/graphql/";
 
 export default class RootViewManager {
   constructor() {
 
     this.spinner = document.getElementById("loginSpinner")
 
-
     this.views = {
       login: new LoginView(this),
 
     };
 
-    this.currentView = this.views.login;
-    this.currentView.show();
-    setTimeout(() => {
-
-      this.views.login.showAnimationLoginForm();
-
-    }, 200)
-
     this._authJWT = "";
 
+    this.currentView = this.views.login;
+
+    this.start();
+
+  }
+
+  get authJWT() {
+    return this._authJWT;
+  }
+  set authJWT(JWT) {
+    this._authJWT = JWT;
+  }
+
+  // --------------------------------- VIEWS ---------------------------------
+  start() {
+    this.currentView.show();
+    setTimeout(() => {
+      this.views.login.showAnimationLoginForm();
+    }, 100)
   }
 
   //Main function to switch between login, register, dashboard view
@@ -36,35 +45,26 @@ export default class RootViewManager {
     this.currentView.show();
   }
 
-  get authJWT() {
-    return this._authJWT;
-  }
-  set authJWT(JWT) {
-    this._authJWT = JWT;
-  }
-
   // ------------------------------ HANDLE LOGIN ------------------------------
 
   async handleSuccessfulLogin(loginPayload) {
-    this.spinner.style.display = "block";
+
     this.authJWT = loginPayload.jwt;
+
     this.views.dashboard = new DashboardView(this, loginPayload.userID);
+
     this.getInfoForDashboard()
       .then((queriesResults) => {
-        console.log("graphQLAnswers: ", queriesResults)
-        
         this.views.dashboard.forEachUserInfoTables((queryBlock, idx) => {
           queryBlock.setGraphQLResult(queriesResults[idx].data);
         });
-        
+
         this.views.dashboard.showUsernameInNavbar();
         this.views.dashboard.showUserInformation();
-    this.spinner.style.display = "none";
-    
-    this.switchView(this.views.dashboard);
-  })
-  .catch((error) => {
-        this.spinner.style.display = "none";
+
+        this.switchView(this.views.dashboard);
+      })
+      .catch((error) => {
         document.getElementById("errMessage").textContent = error;
       });
   }
@@ -73,28 +73,21 @@ export default class RootViewManager {
     const promisesOfFetchGraphQL = [];
     this.views.dashboard.forEachUserInfoTables((queryBlock) => {
       let query = queryBlock.getGraphQLQuery();
-      console.log(JSON.stringify( query ));
-
+      console.info(query);
 
       promisesOfFetchGraphQL.push(this.fetchGraphQL(query));
-
     });
 
     return Promise.all(promisesOfFetchGraphQL)
   }
 
-
-
   // ----------------------------- HANDLE LOGOUT ------------------------------
 
-  //After successful logout reply, remove cookie, reset views and show login screen
   handleLogOutClick = () => {
-    console.log('logouting...');
     this.views.dashboard.cleanup();
     this.views.login.showLoggedOutView();
     this.switchView(this.views.login);
   }
-
 
   // ------------------------------ FETCH GRAPHQL DATA ------------------------
 
@@ -106,7 +99,7 @@ export default class RootViewManager {
     const fetchInit = {
       method: "POST",
       headers,
-      body: JSON.stringify( query )
+      body: JSON.stringify(query)
     }
 
     return fetch(KoodGraphQLAPI, fetchInit)
@@ -119,11 +112,6 @@ export default class RootViewManager {
         }
       }).catch(err => {
         console.error("fetch error: " + err.message)
-
       })
   }
-
-
-
-
 }
